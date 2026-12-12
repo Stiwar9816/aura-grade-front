@@ -21,7 +21,7 @@ const sections = [
   },
   {
     "title": "Consultas sobre tus datos",
-    "text": "Para consultar, corregir o solicitar la eliminación de tus datos, contacta a tu institución y a soporte@auragrade.co. La solicitud requiere verificar tu identidad y revisar las obligaciones de conservación del historial académico. No existe un botón de borrado inmediato de toda la cuenta."
+    "text": "Para consultar, corregir o solicitar la eliminación de tus datos, contacta a tu institución y a soporte@auragrade.app. La solicitud requiere verificar tu identidad y revisar las obligaciones de conservación del historial académico. No existe un botón de borrado inmediato de toda la cuenta."
   }
 ];
 

@@ -33,7 +33,7 @@ test('blocks cross-origin and sibling-site mutations',()=>{
 });
 const {helpFaqs,supportEmail}=load('src/data/help.ts');
 test('help publishes the official contact and actual document limits',()=>{
- assert.equal(supportEmail,'soporte@auragrade.co');
+ assert.equal(supportEmail,'soporte@auragrade.app');
  assert.ok(helpFaqs.some(faq=>faq.answer.includes('15 MB')&&faq.answer.includes('100.000')));
  assert.equal(helpFaqs.some(faq=>/94%|menos de 30 segundos/.test(faq.answer)),false);
 });
