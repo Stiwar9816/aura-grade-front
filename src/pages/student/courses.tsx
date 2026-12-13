@@ -24,6 +24,7 @@ import {
 	faClock,
 	faFileLines,
 } from "@fortawesome/free-solid-svg-icons";
+import {plainText} from "@/utils/markdownText";
 
 const getStatusBadge = (status: StudentAssignmentCardData["status"]) => {
 	switch (status) {
@@ -322,7 +323,7 @@ const StudentCoursesPage: React.FC = () => {
 																				{assignment.title}
 																			</div>
 																			<div className="text-xs text-gray-500 line-clamp-1">
-																				{assignment.description}
+																				{plainText(assignment.description)}
 																			</div>
 																			{assignment.submissionHistory.length >
 																				0 && (

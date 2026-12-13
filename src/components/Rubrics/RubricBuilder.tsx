@@ -12,6 +12,7 @@ import {
 	faPlus,
 	faRemove,
 } from "@fortawesome/free-solid-svg-icons";
+import Markdown from "@/components/Common/Markdown";
 
 export const RubricBuilder: React.FC<RubricBuilderProps> = ({
 	rubric,
@@ -37,7 +38,7 @@ export const RubricBuilder: React.FC<RubricBuilderProps> = ({
 				<div className="flex items-center justify-between mb-6">
 					<div>
 						<h2 className="text-xl font-bold text-gray-900">{rubric.name}</h2>
-						<p className="text-gray-600 mt-1">{rubric.description}</p>
+						<Markdown className="mt-1 text-gray-600">{rubric.description}</Markdown>
 					</div>
 					<div className="text-right">
 						<div className="text-sm text-gray-600">Ponderación total</div>

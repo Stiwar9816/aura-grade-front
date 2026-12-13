@@ -17,6 +17,7 @@ import {
   preparationDate,
   preparationStates,
 } from "@/lib/coursePreparation";
+import Markdown from "@/components/Common/Markdown";
 
 const iconClass =
   "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-electric-500 disabled:opacity-50";
@@ -193,9 +194,9 @@ export function ActivityRow({
           id={panelId}
           className="mt-4 space-y-4 border-t border-gray-200 pt-4"
         >
-          <p className="whitespace-pre-wrap break-words text-sm text-gray-700">
+          <Markdown className="text-sm text-gray-700">
             {activity.description}
-          </p>
+          </Markdown>
           <details className="text-sm text-gray-700">
             <summary className="cursor-pointer py-2">
               Rúbrica: {activity.rubric.title} · V{activity.rubric.version}

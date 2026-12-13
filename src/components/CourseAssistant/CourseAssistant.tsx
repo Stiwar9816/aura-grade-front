@@ -27,11 +27,14 @@ const errorText = (error: unknown) =>
 export default function CourseAssistant({
   courseId,
   canManage,
+  alwaysOpen = false,
 }: {
   courseId: string;
   canManage: boolean;
+  /** Inside its own tab there is nothing to collapse. */
+  alwaysOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(alwaysOpen);
   const panelId = useId();
   return (
     <Card className="border border-gray-200 bg-white">
@@ -47,16 +50,18 @@ export default function CourseAssistant({
                 : "Consulta la guía y los materiales con referencias a sus fuentes."}
             </p>
           </div>
-          <button
-            type="button"
-            className={iconClass}
-            aria-label={open ? "Cerrar asistente" : "Abrir asistente"}
-            aria-expanded={open}
-            aria-controls={panelId}
-            onClick={() => setOpen(!open)}
-          >
-            <FontAwesomeIcon icon={open ? faXmark : faChevronDown} />
-          </button>
+          {!alwaysOpen && (
+            <button
+              type="button"
+              className={iconClass}
+              aria-label={open ? "Cerrar asistente" : "Abrir asistente"}
+              aria-expanded={open}
+              aria-controls={panelId}
+              onClick={() => setOpen(!open)}
+            >
+              <FontAwesomeIcon icon={open ? faXmark : faChevronDown} />
+            </button>
+          )}
         </div>
         {open && (
           <div id={panelId}>

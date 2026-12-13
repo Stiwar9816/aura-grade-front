@@ -47,6 +47,7 @@ import {
 	faUserGroup,
 } from "@fortawesome/free-solid-svg-icons";
 import { notifyError, notifyLoading, notifySuccess } from "@/utils/toastNotify";
+import Markdown from "@/components/Common/Markdown";
 
 type AssignmentReminderPreview = {
 	assignmentId: string;
@@ -597,10 +598,7 @@ const AssignmentDetailPage: React.FC = () => {
 
 						<SectionHeader
 							title={assignment.title}
-							description={
-								assignment.description ||
-								"Detalle de configuración, entregas y resultados de la tarea."
-							}
+							description="Detalle de configuración, entregas y resultados de la tarea."
 							actions={
 								<div className="flex flex-wrap gap-2">
 									<Badge variant={assignment.isExpired ? "default" : "success"}>
@@ -622,6 +620,17 @@ const AssignmentDetailPage: React.FC = () => {
 							}
 						/>
 					</div>
+
+					{assignment.description && (
+						<Card className="bg-white/70 border border-gray-100">
+							<div className="mb-2 text-xs font-bold uppercase text-gray-500">
+								Descripción e instrucciones
+							</div>
+							<Markdown className="max-h-80 overflow-y-auto text-sm text-gray-700">
+								{assignment.description}
+							</Markdown>
+						</Card>
+					)}
 
 					<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
 						<Card className="bg-white/70 border border-gray-100">
@@ -1113,9 +1122,9 @@ const AssignmentDetailPage: React.FC = () => {
 											{assignment.rubricTitle || "Sin rúbrica"}
 										</div>
 										{assignment.rubric?.description && (
-											<p className="text-sm text-gray-500 mt-1">
+											<Markdown className="mt-1 text-sm text-gray-500">
 												{assignment.rubric.description}
-											</p>
+											</Markdown>
 										)}
 									</div>
 								</div>

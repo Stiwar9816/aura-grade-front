@@ -80,7 +80,7 @@ export const UserMenu = () => {
 				className="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-100 transition-colors"
 			>
 				<div className="text-right hidden md:block">
-					<div className="font-medium text-gray-900">
+					<div className="font-medium text-gray-900 max-w-56 truncate">
 						{user?.name + " " + user?.last_name}
 					</div>
 					<div
@@ -90,7 +90,7 @@ export const UserMenu = () => {
 					</div>
 				</div>
 
-				<div className="w-10 h-10 bg-electric-500 rounded-full flex items-center justify-center text-white font-semibold">
+				<div className="w-10 h-10 shrink-0 bg-electric-500 rounded-full flex items-center justify-center text-white font-semibold">
 					{getInitials()}
 				</div>
 			</button>
@@ -104,13 +104,13 @@ export const UserMenu = () => {
 					/>
 
 					{/* Menu */}
-					<div id="account-links" className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 animate-slideIn">
+					<div id="account-links" className="absolute right-0 mt-2 w-max min-w-64 max-w-[min(22rem,calc(100vw-2rem))] bg-white rounded-xl shadow-2xl border border-gray-200 z-50 animate-slideIn">
 						<div className="p-4 border-b border-gray-100">
 							<div className="flex items-center gap-3">
-								<div className="w-14 h-10 bg-electric-500 rounded-full flex items-center justify-center text-white font-bold">
+								<div className="w-10 h-10 shrink-0 bg-electric-500 rounded-full flex items-center justify-center text-white font-bold">
 									{getInitials()}
 								</div>
-								<div>
+								<div className="min-w-0 break-words">
 									<div className="font-semibold text-gray-900">
 										{user?.name} {user?.last_name}
 									</div>

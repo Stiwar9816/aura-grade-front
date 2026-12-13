@@ -19,6 +19,8 @@ type Props = {
   onReview?: () => void;
   onPublish?: () => void;
   onArchive?: () => void;
+  /** False when the file is already shown next to the reader. */
+  previewButton?: boolean;
 };
 export function VersionReader({
   detail,
@@ -28,6 +30,7 @@ export function VersionReader({
   onReview,
   onPublish,
   onArchive,
+  previewButton = true,
 }: Props) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -62,17 +65,19 @@ export function VersionReader({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            className={iconButton}
-            onClick={() => setPreviewOpen(true)}
-            disabled={busy}
-            aria-haspopup="dialog"
-            aria-label="Previsualizar documento"
-            title="Previsualizar documento"
-          >
-            <FontAwesomeIcon icon={faEye} aria-hidden="true" />
-          </button>
+          {previewButton && (
+            <button
+              type="button"
+              className={iconButton}
+              onClick={() => setPreviewOpen(true)}
+              disabled={busy}
+              aria-haspopup="dialog"
+              aria-label="Previsualizar documento"
+              title="Previsualizar documento"
+            >
+              <FontAwesomeIcon icon={faEye} aria-hidden="true" />
+            </button>
+          )}
           <a
             className={iconButton}
             href={downloadUrl}

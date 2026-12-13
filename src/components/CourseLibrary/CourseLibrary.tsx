@@ -6,6 +6,7 @@ import {
   faPlus,
 } from "@fortawesome/free-solid-svg-icons";
 import Card from "@/components/Common/Card";
+import WideDialog from "@/components/Common/WideDialog";
 import SectionHeader from "@/components/Common/SectionHeader";
 import { useConfirm } from "@/context/ConfirmContext";
 import {
@@ -20,6 +21,7 @@ import {
   uploadLibraryFile,
 } from "@/lib/courseLibrary";
 import { useLibraryResource } from "./useLibraryResource";
+import { PreviewContent } from "./DocumentPreview";
 import { VersionReader } from "./VersionReader";
 
 function ErrorNotice({ error, retry }: { error: Error; retry: () => void }) {
@@ -88,7 +90,7 @@ export default function CourseLibrary({
   const base = `/api/courses/${encodeURIComponent(courseId)}/documents`;
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<CourseDocument | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -101,7 +103,6 @@ export default function CourseLibrary({
     setError(null);
     setRevision((value) => value + 1);
   };
-  const selected = resource.data?.items.find((item) => item.id === selectedId);
   const formId = useId();
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,7 +120,7 @@ export default function CourseLibrary({
         title,
         kind: values.get("kind"),
       });
-      setSelectedId(document.id);
+      setSelected(document);
       setShowCreate(false);
       setPage(1);
       refresh();
@@ -237,8 +238,8 @@ export default function CourseLibrary({
                       <button
                         type="button"
                         onClick={() => {
-                          setSelectedId((current) =>
-                            current === document.id ? null : document.id,
+                          setSelected((current) =>
+                            current?.id === document.id ? null : document,
                           );
                           setNotice("");
                         }}
@@ -268,22 +269,25 @@ export default function CourseLibrary({
                   page={page}
                   total={resource.data.total}
                   limit={20}
-                  onChange={setPage}
+                  onChange={(next) => {
+                    setSelected(null);
+                    setPage(next);
+                  }}
                   label="Páginas de documentos"
-                />
-              )}
-              {selected && (
-                <DocumentWorkspace
-                  key={selected.id}
-                  document={selected}
-                  base={`${base}/${selected.id}`}
-                  canManage={canManage}
-                  onChanged={refresh}
-                  onClose={() => setSelectedId(null)}
                 />
               )}
             </>
           )
+        )}
+        {selected && !denied && (
+          <DocumentWorkspace
+            key={selected.id}
+            document={selected}
+            base={`${base}/${selected.id}`}
+            canManage={canManage}
+            onChanged={refresh}
+            onClose={() => setSelected(null)}
+          />
         )}
       </section>
     </Card>
@@ -377,9 +381,9 @@ function DocumentWorkspace({
       setBusy(false);
     }
   }
-  return (
+  const content = (
     <section
-      className="min-w-0 space-y-4 border-t border-gray-200 pt-5"
+      className={`min-w-0 space-y-4 ${canManage ? "" : "border-t border-gray-200 pt-5"}`}
       aria-label={`Documento: ${document.title}`}
       aria-busy={busy || resource.loading}
     >
@@ -415,7 +419,15 @@ function DocumentWorkspace({
         </p>
       ) : (
         !denied && (
-          <fieldset disabled={busy} className="min-w-0 space-y-4">
+          <fieldset
+            disabled={busy}
+            className={
+              canManage
+                ? "grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start"
+                : "min-w-0 space-y-4"
+            }
+          >
+            <div className={canManage ? "min-w-0 space-y-4 lg:col-start-2 lg:row-start-1" : "contents"}>
             {canManage && (
               <div className="flex items-center justify-between gap-3">
                 <button
@@ -515,33 +527,35 @@ function DocumentWorkspace({
                   : "Este documento ya no tiene una publicación disponible."}
               </p>
             ) : (
-              <>
-                {canManage && resource.data.total > 1 && (
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label className="flex min-w-0 items-center gap-2 text-sm text-gray-600">
-                      Versión
-                      <select
-                        value={selected?.id || ""}
-                        onChange={(event) => setSelectedId(event.target.value)}
-                        className="input-primary w-auto min-w-0 text-sm"
-                      >
-                        {resource.data.items.map((version) => (
-                          <option key={version.id} value={version.id}>
-                            V{version.version} · {versionStates[version.status]}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <Pagination
-                      page={page}
-                      total={resource.data.total}
-                      limit={10}
-                      onChange={setPage}
-                      label="Páginas de versiones"
-                    />
-                  </div>
-                )}
-                {selected && (
+              canManage &&
+              resource.data.total > 1 && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="flex min-w-0 items-center gap-2 text-sm text-gray-600">
+                    Versión
+                    <select
+                      value={selected?.id || ""}
+                      onChange={(event) => setSelectedId(event.target.value)}
+                      className="input-primary w-auto min-w-0 text-sm"
+                    >
+                      {resource.data.items.map((version) => (
+                        <option key={version.id} value={version.id}>
+                          V{version.version} · {versionStates[version.status]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <Pagination
+                    page={page}
+                    total={resource.data.total}
+                    limit={10}
+                    onChange={setPage}
+                    label="Páginas de versiones"
+                  />
+                </div>
+              )
+            )}
+            </div>
+            {selected && (
                   <VersionWorkspace
                     key={selected.id}
                     base={`${base}/versions/${selected.id}`}
@@ -551,13 +565,17 @@ function DocumentWorkspace({
                     onChanged={refresh}
                     onArchive={() => void archive()}
                   />
-                )}
-              </>
             )}
           </fieldset>
         )
       )}
     </section>
+  );
+  if (!canManage) return content;
+  return (
+    <WideDialog label={`Documento: ${document.title}`} onClose={() => !busy && onClose()}>
+      {content}
+    </WideDialog>
   );
 }
 
@@ -623,8 +641,11 @@ function VersionWorkspace({
   }
   const denied =
     error instanceof LibraryError && [401, 403, 404].includes(error.status);
-  return (
-    <div className="space-y-4" aria-busy={busy || resource.loading}>
+  const reader = (
+    <div
+      className={canManage ? "min-w-0 space-y-4 lg:col-start-2 lg:row-start-2" : "space-y-4"}
+      aria-busy={busy || resource.loading}
+    >
       {error && <ErrorNotice error={error} retry={refresh} />}
       {resource.error ? (
         <ErrorNotice error={resource.error} retry={refresh} />
@@ -644,9 +665,27 @@ function VersionWorkspace({
             onReview={() => void mutate("review")}
             onPublish={() => void mutate("publish")}
             onArchive={onArchive}
+            previewButton={!canManage}
           />
         )
       )}
     </div>
+  );
+  if (!canManage) return reader;
+  return (
+    <>
+      {reader}
+      <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        {resource.data && !denied && (
+          <PreviewContent
+            name={resource.data.originalName}
+            format={resource.data.format}
+            detailUrl={base}
+            className="!p-0"
+            frameClassName="h-[calc(100dvh-9rem)]"
+          />
+        )}
+      </div>
+    </>
   );
 }
