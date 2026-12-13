@@ -60,6 +60,7 @@ import {
 	isPendingReEvaluationRequest,
 	normalizeReEvaluationStatus,
 } from "@/utils/reevaluationRequests";
+import {plainText} from "@/utils/markdownText";
 
 const getResultStatus = (assignment: StudentAssignmentCardData) => {
 	if (assignment.status === "graded") {
@@ -385,7 +386,7 @@ const EvaluationPage: React.FC = () => {
 															{assignment.title}
 														</h3>
 														<p className="text-sm text-gray-500 mt-1 line-clamp-2">
-															{assignment.description}
+															{plainText(assignment.description)}
 														</p>
 														<div className="mt-4 p-4 rounded-xl bg-gray-50 border border-gray-100">
 															<div className="text-xs font-bold text-gray-500 uppercase mb-1">

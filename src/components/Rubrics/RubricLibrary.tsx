@@ -8,6 +8,7 @@ import {
   faSearch,
 } from "@fortawesome/free-solid-svg-icons";
 import { useConfirm } from "@/context/ConfirmContext";
+import {plainText} from "@/utils/markdownText";
 
 export const RubricLibrary: React.FC<RubricLibraryProps> = ({
   templates,
@@ -134,7 +135,7 @@ export const RubricLibrary: React.FC<RubricLibraryProps> = ({
                 {template.title}
               </h3>
               <p className="text-gray-600 text-sm mb-4 line-clamp-3 min-h-[3.75rem]">
-                {template.description}
+                {plainText(template.description)}
               </p>
 
               <div className="mt-auto pt-4 border-t border-gray-100 grid grid-cols-2 gap-3">

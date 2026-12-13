@@ -11,6 +11,11 @@ import {
 } from "@/utils/toastNotify";
 import type {CoursesData, RubricTemplate} from "@/interface";
 import {useRouter} from "next/router";
+import {plainText} from "@/utils/markdownText";
+import MarkdownEditor from "@/components/Common/MarkdownEditor";
+import GuideImport from "@/components/Teacher/GuideImport";
+import {useConfirm} from "@/context/ConfirmContext";
+import {rubricProblem, type GuideActivity} from "@/utils/guideImport";
 
 type CourseOption = CoursesData["courses"][number];
 type AssignmentDraft = {
@@ -30,7 +35,8 @@ const AssignmentCreator: React.FC = () => {
 	const router = useRouter();
 	const {createAssignment, createLoading} = useAssignments();
 	const {courses, loading: coursesLoading} = useCourse();
-	const {rubrics, loading: rubricsLoading} = useRubrics();
+	const {rubrics, loading: rubricsLoading, handleSaveRubric} = useRubrics();
+	const confirm = useConfirm();
 
 	const [form, setForm] = useState<AssignmentDraft>({
 		title: "",
@@ -74,6 +80,53 @@ const AssignmentCreator: React.FC = () => {
 			sessionStorage.removeItem(ASSIGNMENT_DRAFT_STORAGE_KEY);
 		}
 	}, [router.isReady, router.query.rubricId]);
+
+	const handleImport = async (activity: GuideActivity) => {
+		if (
+			(form.title.trim() || form.description.trim()) &&
+			!(await confirm({
+				title: "¿Reemplazar el contenido?",
+				message: "El título, la descripción y la rúbrica del formulario se cambiarán por los de la actividad.",
+				confirmLabel: "Reemplazar",
+			}))
+		)
+			return;
+
+		// A rubric picked for another activity must not stay selected.
+		setForm((current) => ({
+			...current,
+			title: activity.title,
+			description: activity.description,
+			rubricId: "",
+		}));
+
+		const problem = rubricProblem(activity.criteria);
+		if (problem) {
+			notifyWarning(`Importé el título y la descripción, sin rúbrica. ${problem}`);
+			return;
+		}
+
+		const title = activity.title.slice(0, 200);
+		const existing = rubrics.find(
+			(rubric: RubricTemplate) => rubric.title === title && rubric.status !== "ARCHIVED",
+		);
+		if (existing) {
+			setForm((current) => ({...current, rubricId: existing.id}));
+			notifyWarning("Ya tenías una rúbrica con este título y la seleccioné. Si la guía cambió, edítala en Rúbricas.");
+			return;
+		}
+
+		const saved = await handleSaveRubric({
+			id: "",
+			name: title,
+			description: `Rúbrica importada de la guía de didáctica: ${title}`,
+			criteria: activity.criteria,
+			totalWeight: 100,
+			isActive: false,
+			academicLevel: "UNIVERSITARIO",
+		});
+		if (saved) setForm((current) => ({...current, rubricId: saved.id}));
+	};
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -148,6 +201,8 @@ const AssignmentCreator: React.FC = () => {
 						</div>
 					)}
 
+					<GuideImport disabled={rubricsLoading} onImport={handleImport} />
+
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 						{/* Título */}
 						<div className="md:col-span-2">
@@ -166,17 +221,14 @@ const AssignmentCreator: React.FC = () => {
 
 						{/* Descripción */}
 						<div className="md:col-span-2">
-							<label className="block text-sm font-bold text-gray-700 mb-2">
+							<label htmlFor="assignment-description" className="block text-sm font-bold text-gray-700 mb-2">
 								Descripción e Instrucciones
 							</label>
-							<textarea
+							<MarkdownEditor
+								id="assignment-description"
 								value={form.description}
-								onChange={(e) =>
-									setForm({...form, description: e.target.value})
-								}
+								onChange={(description) => setForm((current) => ({...current, description}))}
 								placeholder="Detalla los requisitos de la tarea..."
-								rows={4}
-								className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-electric-500 focus:border-transparent outline-none transition-all resize-none"
 							/>
 						</div>
 
@@ -265,7 +317,7 @@ const AssignmentCreator: React.FC = () => {
 											{rubric.title}
 										</div>
 										<div className="text-xs text-gray-500 line-clamp-2">
-											{rubric.description}
+											{plainText(rubric.description)}
 										</div>
 										<div className="mt-2 text-xs font-bold text-electric-500 uppercase">
 											{rubric.maxTotalScore} Puntos

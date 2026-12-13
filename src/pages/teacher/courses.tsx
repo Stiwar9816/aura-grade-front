@@ -21,6 +21,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import SectionHeader from "@/components/Common/SectionHeader";
+import Tabs from "@/components/Common/Tabs";
 import {
   notifyError,
   notifyInfo,
@@ -110,7 +111,7 @@ const CourseManagement: React.FC = () => {
             : "border-transparent"
         }`}
       >
-        <div className="flex justify-between items-start">
+        <div className="space-y-2">
           <div>
             <p className="text-xs font-semibold text-electric-600 uppercase tracking-widest mb-1">
               {showGroup
@@ -123,7 +124,9 @@ const CourseManagement: React.FC = () => {
               {course.course_name}
             </h4>
           </div>
-          <Badge variant="info">{course.users?.length || 0} Est.</Badge>
+          <Badge variant="info" className="whitespace-nowrap">
+            {course.users?.length || 0} Est.
+          </Badge>
         </div>
       </Card>
     );
@@ -300,6 +303,68 @@ const CourseManagement: React.FC = () => {
 
   const currentStudentIds = selectedCourse?.users?.map((u) => u.id) || [];
 
+  const studentList = selectedCourse && (
+    <Card className="border border-slate-200 bg-white/95 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+      <div className="space-y-4">
+        <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-2 dark:text-slate-300">
+          Estudiantes en este curso (
+          {selectedCourse.users?.length || 0})
+        </h4>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {selectedCourse.users?.map((student) => (
+            <div
+              key={student.id}
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50/90 shadow-sm transition-all hover:border-electric-200 hover:bg-white hover:shadow-md dark:border-slate-700 dark:bg-slate-800/70 dark:hover:border-blue-500/60 dark:hover:bg-slate-800"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="w-11 h-11 shrink-0 rounded-full bg-electric-500 flex items-center justify-center text-white font-semibold text-sm shadow-md shadow-electric-500/20 ring-2 ring-white dark:ring-slate-900">
+                  {student.name[0] +
+                    (student.last_name
+                      ? student.last_name[0]
+                      : "")}
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate font-bold text-sm text-slate-900 dark:text-slate-50">
+                    {student.name} {student.last_name}
+                  </p>
+                  <p className="truncate text-[12px] text-slate-600 font-medium dark:text-slate-300">
+                    {student.email}
+                  </p>
+                  <p className="text-[12px] text-slate-500 font-medium dark:text-slate-400">
+                    {student.phone || "Sin teléfono"}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() =>
+                  handleRemoveStudentFromCourse(student)
+                }
+                className="shrink-0 rounded-xl p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-200 dark:text-slate-500 dark:hover:bg-red-950/60 dark:hover:text-red-200 dark:focus:ring-red-800"
+                title="Eliminar del curso"
+              >
+                <FontAwesomeIcon icon={faRemove} />
+              </button>
+            </div>
+          ))}
+          {(!selectedCourse.users ||
+            selectedCourse.users.length === 0) && (
+            <div className="col-span-full py-12 text-center bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 dark:bg-slate-900/70 dark:border-slate-700">
+              <p className="text-4xl mb-2"><FontAwesomeIcon
+                                  icon={faGraduationCap}
+                                /></p>
+              <p className="text-slate-600 font-medium dark:text-slate-300">
+                Aún no hay estudiantes en este curso.
+              </p>
+              <p className="text-md text-slate-500 mt-1 dark:text-slate-400">
+                Usa el botón &quot;Asignar Estudiantes&quot; para agregar.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+
   return (
     <ProtectedRoute requiredRoles={COURSE_MANAGEMENT_ROLES}>
       <Layout title="Gestión de Cursos" hideHeader>
@@ -310,29 +375,25 @@ const CourseManagement: React.FC = () => {
               ? "Gestiona tus cursos y estudiantes"
               : "Asigna estudiantes a los cursos de tu institución"
           }
-          className="mb-8"
+          className="mb-6"
         />
-        {canManageCourseCatalog && (
-          <div className="flex justify-end my-4">
-            <button
-              onClick={handleOpenCreateModal}
-              className="btn-primary flex items-center"
-            >
-              <span>Nuevo Curso</span>
-            </button>
-          </div>
-        )}
-
         <div className="max-w-7xl mx-auto space-y-6">
           {coursesLoading ? (
             <div className="text-center py-10">Cargando cursos...</div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
               {/* Courses List */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-bold text-gray-900 border-b pb-2">
-                  Lista de Cursos
-                </h3>
+              <div className="space-y-4 lg:self-start">
+                <div className="flex items-center justify-between gap-2 border-b pb-2">
+                  <h3 className="text-lg font-bold text-gray-900">
+                    Lista de Cursos
+                  </h3>
+                  {canManageCourseCatalog && (
+                    <button type="button" onClick={handleOpenCreateModal} className="btn-ghost">
+                      Nuevo Curso
+                    </button>
+                  )}
+                </div>
                 {courseGroups.map((group) => {
                   // A group with a single course is shown as a plain card; subjects that share
                   // an SGA group fold under one header.
@@ -355,13 +416,13 @@ const CourseManagement: React.FC = () => {
                             [group.code]: !open,
                           }))
                         }
-                        className={`w-full flex items-center justify-between gap-3 rounded-2xl border-2 bg-white px-4 py-3 text-left transition-all hover:border-electric-300 ${
+                        className={`w-full flex items-center rounded-2xl border-2 bg-white px-4 py-3 text-left transition-all hover:border-electric-300 ${
                           holdsSelection
                             ? "border-electric-500/50"
                             : "border-gray-100"
                         }`}
                       >
-                        <span className="flex items-center gap-3">
+                        <span className="flex min-w-0 items-center gap-3">
                           <FontAwesomeIcon
                             icon={open ? faChevronDown : faChevronRight}
                             className="text-gray-400 w-3"
@@ -373,11 +434,11 @@ const CourseManagement: React.FC = () => {
                             <span className="block font-bold text-gray-900">
                               {group.code}
                             </span>
+                            <Badge variant="info" className="mt-2 whitespace-nowrap">
+                              {group.courses.length} materias
+                            </Badge>
                           </span>
                         </span>
-                        <Badge variant="info">
-                          {group.courses.length} materias
-                        </Badge>
                       </button>
                       {open && (
                         <div
@@ -394,22 +455,20 @@ const CourseManagement: React.FC = () => {
                 })}
               </div>
 
-              {/* Course Details & Student Management */}
-              <div className="lg:col-span-2">
+              {/* Course header first, then one task per tab */}
+              <div className="min-w-0">
                 {selectedCourse ? (
-                  <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    {canManageCourseCatalog && <CourseLibrary key={`library:${user?.id}:${selectedCourse.id}`} courseId={selectedCourse.id} canManage />}
-                    {canManageCourseCatalog && <CoursePreparation key={`preparation:${user?.id}:${selectedCourse.id}`} courseId={selectedCourse.id} canManage />}
-                    {canManageCourseCatalog && <CourseAssistant key={`assistant:${user?.id}:${selectedCourse.id}`} courseId={selectedCourse.id} canManage={true} />}
+                  <div className="space-y-4 animate-in fade-in duration-500">
                     <Card className="border border-slate-200 bg-white/95 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-                      <div className="flex justify-between items-center mb-6">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                           <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-50">
                             {selectedCourse.course_name}
                           </h2>
                           <p className="text-slate-600 font-normal dark:text-slate-300">
                             Grupo: {selectedCourse.code_course} · Materia:{" "}
-                            {selectedCourse.sga_subject_code || "sin código (edita el curso)"}
+                            {selectedCourse.sga_subject_code || "sin código (edita el curso)"} ·{" "}
+                            {selectedCourse.users?.length || 0} estudiantes
                           </p>
                         </div>
 
@@ -419,7 +478,7 @@ const CourseManagement: React.FC = () => {
                               setSearchTerm("");
                               setShowStudentModal(true);
                             }}
-                            className="my-4 p-2 bg-electric-500 text-white rounded-xl shadow-lg shadow-electric-500/20 hover:bg-electric-600 transition-all flex items-center gap-2 px-4 font-medium text-sm"
+                            className="p-2 bg-electric-500 text-white rounded-xl shadow-lg shadow-electric-500/20 hover:bg-electric-600 transition-all flex items-center gap-2 px-4 font-medium text-sm"
                             title="Asignar Estudiantes"
                           >
                             Asignar Estudiantes
@@ -445,65 +504,36 @@ const CourseManagement: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Current Students List */}
-                      <div className="space-y-4">
-                        <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-2 dark:text-slate-300">
-                          Estudiantes en este curso (
-                          {selectedCourse.users?.length || 0})
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {selectedCourse.users?.map((student) => (
-                            <div
-                              key={student.id}
-                              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50/90 shadow-sm transition-all hover:border-electric-200 hover:bg-white hover:shadow-md dark:border-slate-700 dark:bg-slate-800/70 dark:hover:border-blue-500/60 dark:hover:bg-slate-800"
-                            >
-                              <div className="flex min-w-0 items-center gap-3">
-                                <div className="w-11 h-11 shrink-0 rounded-full bg-electric-500 flex items-center justify-center text-white font-semibold text-sm shadow-md shadow-electric-500/20 ring-2 ring-white dark:ring-slate-900">
-                                  {student.name[0] +
-                                    (student.last_name
-                                      ? student.last_name[0]
-                                      : "")}
-                                </div>
-                                <div className="min-w-0">
-                                  <p className="truncate font-bold text-sm text-slate-900 dark:text-slate-50">
-                                    {student.name} {student.last_name}
-                                  </p>
-                                  <p className="truncate text-[12px] text-slate-600 font-medium dark:text-slate-300">
-                                    {student.email}
-                                  </p>
-                                  <p className="text-[12px] text-slate-500 font-medium dark:text-slate-400">
-                                    {student.phone || "Sin teléfono"}
-                                  </p>
-                                </div>
-                              </div>
-                              <button
-                                onClick={() =>
-                                  handleRemoveStudentFromCourse(student)
-                                }
-                                className="shrink-0 rounded-xl p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-200 dark:text-slate-500 dark:hover:bg-red-950/60 dark:hover:text-red-200 dark:focus:ring-red-800"
-                                title="Eliminar del curso"
-                              >
-                                <FontAwesomeIcon icon={faRemove} />
-                              </button>
-                            </div>
-                          ))}
-                          {(!selectedCourse.users ||
-                            selectedCourse.users.length === 0) && (
-                            <div className="col-span-full py-12 text-center bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 dark:bg-slate-900/70 dark:border-slate-700">
-                              <p className="text-4xl mb-2"><FontAwesomeIcon
-                                                  icon={faGraduationCap}
-                                                /></p>
-                              <p className="text-slate-600 font-medium dark:text-slate-300">
-                                Aún no hay estudiantes en este curso.
-                              </p>
-                              <p className="text-md text-slate-500 mt-1 dark:text-slate-400">
-                                Usa el botón &quot;Alumnos&quot; para agregar.
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
                     </Card>
+                    {canManageCourseCatalog ? (
+                      <Tabs
+                        label="Secciones del curso"
+                        tabs={[
+                          {
+                            id: "activities",
+                            label: "Actividades",
+                            content: <CoursePreparation key={`preparation:${user?.id}:${selectedCourse.id}`} courseId={selectedCourse.id} canManage />,
+                          },
+                          {
+                            id: "documents",
+                            label: "Documentos",
+                            content: <CourseLibrary key={`library:${user?.id}:${selectedCourse.id}`} courseId={selectedCourse.id} canManage />,
+                          },
+                          {
+                            id: "students",
+                            label: `Estudiantes (${selectedCourse.users?.length || 0})`,
+                            content: studentList,
+                          },
+                          {
+                            id: "assistant",
+                            label: "Asistente",
+                            content: <CourseAssistant key={`assistant:${user?.id}:${selectedCourse.id}`} courseId={selectedCourse.id} canManage={true} alwaysOpen />,
+                          },
+                        ]}
+                      />
+                    ) : (
+                      studentList
+                    )}
                   </div>
                 ) : (
                   <div className="h-full flex flex-col items-center justify-center py-20 bg-slate-50/80 rounded-[3rem] border-2 border-dashed border-slate-200 backdrop-blur-sm dark:bg-slate-900/60 dark:border-slate-700">

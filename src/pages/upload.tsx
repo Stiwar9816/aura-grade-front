@@ -33,6 +33,7 @@ import {
 	faRobot,
 	faSearch,
 } from "@fortawesome/free-solid-svg-icons";
+import Markdown from "@/components/Common/Markdown";
 
 type CreatedSubmission = {
 	id: string;
@@ -439,9 +440,9 @@ const UploadPage: React.FC = () => {
 																: "Pendiente"}
 											</Badge>
 										</div>
-										<p className="text-sm text-gray-600 mt-3">
+										<Markdown className="mt-3 max-h-96 overflow-y-auto text-sm text-gray-600">
 											{selectedAssignment.description}
-										</p>
+										</Markdown>
 									</div>
 
 									<div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 border border-gray-100">

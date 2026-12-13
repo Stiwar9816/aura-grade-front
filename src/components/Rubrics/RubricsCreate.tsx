@@ -3,6 +3,7 @@ import type {
 	RubricAcademicLevel,
 	RubricsCreateProps,
 } from "@/interface";
+import MarkdownEditor from "@/components/Common/MarkdownEditor";
 
 export const RubricsCreate: React.FC<RubricsCreateProps> = ({
 	onStart,
@@ -96,16 +97,14 @@ export const RubricsCreate: React.FC<RubricsCreateProps> = ({
 				</div>
 
 				<div>
-					<label className="block text-sm font-medium text-gray-700 mb-2">
+					<label htmlFor="rubric-description" className="block text-sm font-medium text-gray-700 mb-2">
 						Descripción e instrucciones de la tarea
 					</label>
-					<textarea
+					<MarkdownEditor
+						id="rubric-description"
 						value={data.description}
-						onChange={(event) =>
-							setData({...data, description: event.target.value})
-						}
+						onChange={(description) => setData((current) => ({...current, description}))}
 						rows={6}
-						className="input-primary"
 						placeholder="Describe objetivos, producto esperado, requisitos y evidencias..."
 						maxLength={12000}
 					/>

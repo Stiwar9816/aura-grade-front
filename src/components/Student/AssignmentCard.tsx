@@ -8,6 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import React, {useState, useEffect} from "react";
+import {plainText} from "@/utils/markdownText";
 
 const AssignmentCard: React.FC<AssignmentCardProps> = ({
 	assignment,
@@ -135,7 +136,7 @@ const AssignmentCard: React.FC<AssignmentCardProps> = ({
 						{assignment.title}
 					</h3>
 					<p className="text-sm text-gray-500 line-clamp-2 font-medium">
-						{assignment.description}
+						{plainText(assignment.description)}
 					</p>
 				</div>
 

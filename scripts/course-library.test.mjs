@@ -372,6 +372,19 @@ test("teacher reader prevents publishing unreadable or unreviewed drafts", () =>
       }),
     );
   assert.ok(render(base).includes("Confirmar revisión"));
+  // Beside an inline preview the eye button would open the same file twice.
+  assert.ok(render(base).includes('aria-label="Previsualizar documento"'));
+  const beside = renderToStaticMarkup(
+    React.createElement(VersionReader, {
+      detail: base,
+      canManage: true,
+      busy: false,
+      downloadUrl: "/download",
+      previewButton: false,
+    }),
+  );
+  assert.ok(!beside.includes('aria-label="Previsualizar documento"'));
+  assert.ok(beside.includes('aria-label="Descargar original"'));
   assert.ok(render(base).includes('aria-label="Texto del documento"'));
   assert.ok(
     !render({ ...base, reviewedAt: "2026-10-24" }).includes(
