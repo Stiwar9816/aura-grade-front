@@ -21,7 +21,7 @@ const sections = [
   },
   {
     "title": "Reglas de tu institución",
-    "text": "Estas condiciones describen el uso de la plataforma y se complementan con las reglas y acuerdos comunicados por tu institución. Para aclaraciones, escribe a soporte@auragrade.co."
+    "text": "Estas condiciones describen el uso de la plataforma y se complementan con las reglas y acuerdos comunicados por tu institución. Para aclaraciones, escribe a soporte@auragrade.app."
   }
 ];
 

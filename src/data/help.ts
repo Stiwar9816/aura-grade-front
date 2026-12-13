@@ -158,4 +158,4 @@ export const helpFaqs = [
 			"Muestra entregas en proceso o fallidas, feedback abierto y evaluaciones publicadas. Un administrador institucional sólo ve información de su institución; el administrador de plataforma también puede consultar las colas, eventos pendientes y fallos recientes de notificaciones. Los reintentos y cambios de estado quedan registrados en auditoría.",
 	},
 ];
-export const supportEmail = "soporte@auragrade.co";
+export const supportEmail = "soporte@auragrade.app";
