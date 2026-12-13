@@ -14,6 +14,7 @@ import {
 	notifyWarning,
 } from "@/utils/toastNotify";
 import {passwordPolicyError} from "@/utils/passwordPolicy";
+import {isValidPhone, nextPhoneValue, PHONE_ERROR} from "@/utils/phone";
 
 const getRoleLabel = (role?: UserRole) => {
 	if (role === UserRole.STUDENT) return "Estudiante";
@@ -35,7 +36,6 @@ const ProfilePage: React.FC = () => {
 	const [formData, setFormData] = useState({
 		firstName: "",
 		lastName: "",
-		email: "",
 		phone: "",
 	});
 	const [passwordData, setPasswordData] = useState({
@@ -49,7 +49,6 @@ const ProfilePage: React.FC = () => {
 				setFormData({
 					firstName: user.name || "",
 					lastName: user.last_name || "",
-					email: user.email,
 					phone: user.phone?.toString() || "",
 				});
 			});
@@ -62,7 +61,6 @@ const ProfilePage: React.FC = () => {
 		setFormData({
 			firstName: user.name || "",
 			lastName: user.last_name || "",
-			email: user.email,
 			phone: user.phone?.toString() || "",
 		});
 	};
@@ -76,31 +74,22 @@ const ProfilePage: React.FC = () => {
 
 		const firstName = formData.firstName.trim();
 		const lastName = formData.lastName.trim();
-		const email = formData.email.trim().toLowerCase();
-		const cleanPhone = formData.phone.replace(/\s+/g, "");
+		const phone = formData.phone;
 
-		if (!firstName || !lastName || !email) {
-			const message = "Nombre, apellido y correo son obligatorios.";
-			notifyWarning(message);
+		if (!firstName || !lastName) {
+			notifyWarning("Nombre y apellido son obligatorios.");
 			return;
 		}
 
-		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-			notifyWarning("Ingresa un correo electrónico válido.");
-			return;
-		}
-
-		if (cleanPhone && !/^\+?\d{7,10}$/.test(cleanPhone)) {
-			const message = "Ingresa un teléfono válido entre 7 y 10 dígitos.";
-			notifyWarning(message);
+		if (!isValidPhone(phone)) {
+			notifyWarning(PHONE_ERROR);
 			return;
 		}
 
 		const input: UpdateOwnProfileInput = {
 			name: firstName,
 			last_name: lastName,
-			email,
-			phone: cleanPhone ? Number(cleanPhone.replace(/^\+/, "")) : null,
+			phone: Number(phone),
 		};
 
 		const notificationId = notifyLoading("Guardando cambios del perfil...");
@@ -281,23 +270,7 @@ const ProfilePage: React.FC = () => {
 									<label className="block text-sm font-medium text-gray-700 mb-2">
 										Correo Electrónico
 									</label>
-									{isEditing ? (
-										<input
-											type="email"
-											value={formData.email}
-											onChange={(event) =>
-												setFormData({
-													...formData,
-													email: event.target.value,
-												})
-											}
-											className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-electric-500 focus:border-electric-500"
-										/>
-									) : (
-										<p className="text-gray-900 font-medium">
-											{user?.email}
-										</p>
-									)}
+									<p className="text-gray-900 font-medium">{user?.email}</p>
 								</div>
 
 								<div>
@@ -307,15 +280,19 @@ const ProfilePage: React.FC = () => {
 									{isEditing ? (
 										<input
 											type="tel"
+											inputMode="numeric"
 											value={formData.phone}
 											onChange={(event) =>
 												setFormData({
 													...formData,
-													phone: event.target.value,
+													phone: nextPhoneValue(
+														formData.phone,
+														event.target.value,
+													),
 												})
 											}
 											className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-electric-500 focus:border-electric-500"
-											placeholder="Ej: +57 300 123 4567"
+											placeholder="Ej: 3001234567"
 										/>
 									) : (
 										<p className="text-gray-900 font-medium">

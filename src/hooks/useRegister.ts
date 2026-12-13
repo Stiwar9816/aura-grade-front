@@ -13,6 +13,7 @@ import {
 	PASSWORD_MIN_LENGTH,
 	passwordPolicyError,
 } from "@/utils/passwordPolicy";
+import { isValidPhone, nextPhoneValue, PHONE_ERROR } from "@/utils/phone";
 
 export const useRegister = () => {
 	const router = useRouter();
@@ -90,8 +91,8 @@ export const useRegister = () => {
 			}
 			if (!formData.phone.trim()) {
 				newErrors.phone = "El teléfono es requerido";
-			} else if (!/^\d+$/.test(formData.phone)) {
-				newErrors.phone = "Solo se permiten números";
+			} else if (!isValidPhone(formData.phone)) {
+				newErrors.phone = PHONE_ERROR;
 			}
 			if (!formData.email.trim()) {
 				newErrors.email = "El correo electrónico es requerido";
@@ -205,7 +206,12 @@ export const useRegister = () => {
 
 		setFormData((prev) => ({
 			...prev,
-			[name]: type === "checkbox" ? checked : value,
+			[name]:
+				type === "checkbox"
+					? checked
+					: name === "phone"
+						? nextPhoneValue(prev.phone, value)
+						: value,
 		}));
 	};
 
