@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { UserRole } from "@/interface";
 import { useAuth } from "./";
@@ -15,6 +15,8 @@ export const useLogin = () => {
 	});
 	const [showPassword, setShowPassword] = useState(false);
 	const [otp, setOtp] = useState("");
+	const [useRecoveryCode, setUseRecoveryCode] = useState(false);
+	const verifying = useRef(false);
 	const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
 	const [completedRole, setCompletedRole] = useState<UserRole | null>(null);
 	const [twoFactorChallenge, setTwoFactorChallenge] = useState<{
@@ -35,12 +37,17 @@ export const useLogin = () => {
 
 	const handleTogglePassword = () => setShowPassword(!showPassword);
 
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
-		if (twoFactorChallenge) {
-			const result = await verifyOtp(twoFactorChallenge.challengeToken, otp);
+	// Los códigos del autenticador tienen 6 dígitos; los de recuperación, 24 caracteres hex.
+	const otpLength = useRecoveryCode ? 24 : 6;
+
+	const submitOtp = async (code: string) => {
+		if (!twoFactorChallenge || verifying.current) return;
+		verifying.current = true;
+		try {
+			const result = await verifyOtp(twoFactorChallenge.challengeToken, code);
 			if (result.requiresTwoFactor && result.challengeToken) {
 				setOtp("");
+				setUseRecoveryCode(false);
 				setTwoFactorChallenge({
 					challengeToken: result.challengeToken,
 					expiresAt: result.expiresAt,
@@ -53,7 +60,31 @@ export const useLogin = () => {
 					setRecoveryCodes(result.recoveryCodes);
 					setCompletedRole(result.user.role);
 				} else redirectForRole(result.user.role);
+			} else {
+				setOtp("");
 			}
+		} finally {
+			verifying.current = false;
+		}
+	};
+
+	const handleOtpChange = (value: string) => {
+		const code = value
+			.replace(useRecoveryCode ? /[^a-fA-F0-9]/g : /\D/g, "")
+			.slice(0, otpLength);
+		setOtp(code);
+		if (code.length === otpLength && code !== otp) void submitOtp(code);
+	};
+
+	const toggleRecoveryCode = () => {
+		setOtp("");
+		setUseRecoveryCode((previous) => !previous);
+	};
+
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault();
+		if (twoFactorChallenge) {
+			if (otp.length === otpLength) await submitOtp(otp);
 			return;
 		}
 		const result = await loginCore(formData);
@@ -84,6 +115,7 @@ export const useLogin = () => {
 
 	const cancelTwoFactor = () => {
 		setOtp("");
+		setUseRecoveryCode(false);
 		setTwoFactorChallenge(null);
 	};
 
@@ -103,7 +135,10 @@ export const useLogin = () => {
 		isLoading,
 		error,
 		otp,
-		setOtp,
+		otpLength,
+		useRecoveryCode,
+		handleOtpChange,
+		toggleRecoveryCode,
 		twoFactorChallenge,
 		cancelTwoFactor,
 		handleChange,

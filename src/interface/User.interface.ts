@@ -167,7 +167,6 @@ export interface UpdateUserInput {
 export interface UpdateOwnProfileInput {
 	name?: string | null;
 	last_name?: string | null;
-	email?: string | null;
 	phone?: number | null;
 	document_type?: string | null;
 	document_num?: number | null;

@@ -26,7 +26,10 @@ const LoginPage: React.FC = () => {
 		handleTogglePassword,
 		handleSubmit,
 		otp,
-		setOtp,
+		otpLength,
+		useRecoveryCode,
+		handleOtpChange,
+		toggleRecoveryCode,
 		twoFactorChallenge,
 		cancelTwoFactor,
 	} = useLogin();
@@ -213,32 +216,41 @@ const LoginPage: React.FC = () => {
 							</div>
 							<div>
 								<label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-2">
-									Código del autenticador o de recuperación
+									{useRecoveryCode
+										? "Código de recuperación"
+										: "Código del autenticador"}
 								</label>
 								<input
+									key={otpLength}
 									type="text"
-									inputMode={
-										twoFactorChallenge.requiresSetup ? "numeric" : "text"
-									}
-									id="otp" autoComplete="one-time-code"
+									inputMode={useRecoveryCode ? "text" : "numeric"}
+									id="otp"
+									autoComplete="one-time-code"
+									autoFocus
 									value={otp}
-									onChange={(event) =>
-										setOtp(
-											event.target.value
-												.replace(/[^a-fA-F0-9]/g, "")
-												.slice(0, 24),
-										)
-									}
-									className="w-full rounded-xl border-2 border-gray-300 px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] outline-none transition-all focus:border-electric-500 focus:ring-2 focus:ring-electric-200"
-									placeholder="000000"
+									onChange={(event) => handleOtpChange(event.target.value)}
+									readOnly={isLoading}
+									className={`w-full rounded-xl border-2 border-gray-300 px-4 py-3 text-center font-mono outline-none transition-all focus:border-electric-500 focus:ring-2 focus:ring-electric-200 ${
+										useRecoveryCode ? "text-sm" : "text-2xl tracking-[0.5em]"
+									}`}
+									placeholder={"0".repeat(otpLength)}
 									pattern={
-										twoFactorChallenge.requiresSetup
-											? "[0-9]{6}"
-											: "([0-9]{6}|[a-fA-F0-9]{24})"
+										useRecoveryCode ? "[a-fA-F0-9]{24}" : "[0-9]{6}"
 									}
-									maxLength={twoFactorChallenge.requiresSetup ? 6 : 24}
 									required
 								/>
+								{!twoFactorChallenge.requiresSetup && (
+									<button
+										type="button"
+										onClick={toggleRecoveryCode}
+										disabled={isLoading}
+										className="mt-2 text-sm font-medium text-electric-500 hover:text-electric-600"
+									>
+										{useRecoveryCode
+											? "Usar el código del autenticador"
+											: "Usar un código de recuperación"}
+									</button>
+								)}
 							</div>
 						</div>
 					) : (

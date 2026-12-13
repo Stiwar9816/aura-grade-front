@@ -261,6 +261,7 @@ const RegisterPage: React.FC = () => {
 							</label>
 							<input
 								type="tel"
+								inputMode="numeric"
 								autoComplete="tel" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "phone-error" : undefined} id="phone" name="phone"
 								value={formData.phone}
 								onChange={handleChange}
