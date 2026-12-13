@@ -36,6 +36,27 @@ type ImportResult = {
 	rows: ImportRowResult[];
 };
 
+// Un <a download> guarda lo que responda el servidor; si Vercel responde con su
+// página de verificación, el usuario termina con un .html en vez de la plantilla.
+const downloadTemplate = async (url: string) => {
+	const response = await fetch(url, {credentials: "same-origin"}).catch(
+		() => null,
+	);
+	const type = response?.headers.get("content-type") ?? "";
+	if (!response?.ok || type.includes("text/html")) {
+		notifyError(
+			"No se pudo descargar la plantilla. Recarga la página e inténtalo de nuevo.",
+		);
+		return;
+	}
+	const href = URL.createObjectURL(await response.blob());
+	const link = document.createElement("a");
+	link.href = href;
+	link.download = url.slice(url.lastIndexOf("/") + 1);
+	link.click();
+	URL.revokeObjectURL(href);
+};
+
 const importUsers = async (
 	file: File,
 	isPlatformAdmin: boolean,
@@ -117,7 +138,6 @@ const ImportUsersPage = () => {
 	const [result, setResult] = useState<ImportResult | null>(null);
 
 	const isPlatformAdmin = Boolean(user?.isPlatformAdmin);
-	const subject = isPlatformAdmin ? "administradores" : "usuarios";
 	const templateUrl = isPlatformAdmin
 		? PLATFORM_TEMPLATE_URL
 		: INSTITUTION_TEMPLATE_URL;
@@ -150,14 +170,14 @@ const ImportUsersPage = () => {
 		if (!file || loading) return;
 		setLoading(true);
 		const notificationId = notifyLoading(
-			`Validando e importando ${subject}...`,
+			"Validando e importando usuarios...",
 		);
 		try {
 			const importResult = await importUsers(file, isPlatformAdmin);
 			setResult(importResult);
 			if (importResult.imported > 0 && importResult.rejected === 0) {
 				notifySuccess(
-					`${importResult.imported} ${subject} fueron creados e invitados correctamente.`,
+					`${importResult.imported} usuarios fueron creados e invitados correctamente.`,
 					{id: notificationId},
 				);
 			} else if (importResult.imported > 0) {
@@ -175,13 +195,10 @@ const ImportUsersPage = () => {
 				]
 					.slice(0, 2)
 					.join(" | ");
-				const singularSubject = isPlatformAdmin
-					? "administrador"
-					: "usuario";
 				notifyError(
 					rejectionDetails
-						? `No se pudo importar ningún ${singularSubject}: ${rejectionDetails}`
-						: `No se pudo importar ningún ${singularSubject} (${importResult.rejected} rechazados). Revisa el detalle en pantalla.`,
+						? `No se pudo importar ningún usuario: ${rejectionDetails}`
+						: `No se pudo importar ningún usuario (${importResult.rejected} rechazados). Revisa el detalle en pantalla.`,
 					{id: notificationId},
 				);
 			}
@@ -189,7 +206,7 @@ const ImportUsersPage = () => {
 			notifyError(
 				error instanceof Error
 					? error.message
-					: `No fue posible importar los ${subject}.`,
+					: "No fue posible importar los usuarios.",
 				{id: notificationId},
 			);
 		} finally {
@@ -202,7 +219,7 @@ const ImportUsersPage = () => {
 			<Layout
 				title={
 					isPlatformAdmin
-						? "Importación global de administradores"
+						? "Importación global de usuarios"
 						: "Importación institucional de usuarios"
 				}
 			>
@@ -225,14 +242,14 @@ const ImportUsersPage = () => {
 									</div>
 									<FontAwesomeIcon icon={faFileExcel} className="text-3xl text-cyan-700" />
 								</div>
-								<a
-									href={templateUrl}
-									download
+								<button
+									type="button"
+									onClick={() => void downloadTemplate(templateUrl)}
 									className="btn-primary mt-5 w-full"
 								>
 									<FontAwesomeIcon icon={faDownload} />
 									Descargar Plantilla
-								</a>
+								</button>
 							</Card>
 
 							<Card>
@@ -241,12 +258,12 @@ const ImportUsersPage = () => {
 								</p>
 								<h2 className="mt-2 text-lg font-semibold text-gray-900">
 									{isPlatformAdmin
-										? "Completa los administradores"
+										? "Completa las personas y su rol"
 										: "Completa docentes y estudiantes"}
 								</h2>
 								<p className="mt-2 text-sm text-gray-600">
 									{isPlatformAdmin
-										? "Usa el NIT de una institución existente. No agregues contraseñas."
+										? "Indica el NIT de una institución existente y el rol. No agregues contraseñas."
 										: "Conserva los encabezados. No agregues cursos ni contraseñas."}
 								</p>
 								<div className="mt-4 flex items-center gap-2 text-sm font-medium text-emerald-700">
@@ -266,7 +283,7 @@ const ImportUsersPage = () => {
 									Las filas incorrectas no detienen las que sí son válidas.
 								</p>
 								<p className="mt-4 text-sm font-medium text-gray-800">
-									Hasta 500 {subject} · máximo 5 MB
+									Hasta 500 usuarios · máximo 5 MB
 								</p>
 							</Card>
 						</div>
@@ -343,7 +360,7 @@ const ImportUsersPage = () => {
 									<FontAwesomeIcon icon={faCloudArrowUp} className="mr-2" />
 									{loading
 										? "Procesando..."
-										: `Importar ${subject}`}
+										: "Importar usuarios"}
 								</button>
 							</div>
 						</Card>
