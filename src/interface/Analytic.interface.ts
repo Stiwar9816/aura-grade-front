@@ -7,7 +7,6 @@ export interface GradeDistributionProps {
 		color: string;
 		light: string;
 	}[];
-	approvalRate: string;
 }
 
 export interface Student {

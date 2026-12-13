@@ -10,6 +10,11 @@ import {
 	getScoreTime,
 	normalizeGrade,
 } from "@/utils/gradeScale";
+import {
+	activityAverages,
+	bucketIndex,
+	criteriaAverages,
+} from "@/utils/analyticsSummary";
 
 type AnalyticsCourse = {
 	id: string;
@@ -131,6 +136,9 @@ export const useAnalyticsData = (
 		};
 
 		const startDate = getStartDate();
+		const inPeriod = (submission: AnalyticsSubmission) =>
+			Boolean(submission.assignment?.dueDate) &&
+			isAfter(new Date(submission.assignment!.dueDate!), startDate);
 
 		// 1. Filtrar estudiantes y sus entregas relevantes
 		const students = (analyticsData?.users || []).filter((u) => {
@@ -152,10 +160,7 @@ export const useAnalyticsData = (
 					studentName: `${s.name} ${s.last_name}`,
 				})),
 			)
-			.filter((s) => {
-				if (!s.evaluation || !s.assignment?.dueDate) return false;
-				return isAfter(new Date(s.assignment.dueDate), startDate);
-			});
+			.filter((s) => Boolean(s.evaluation) && inPeriod(s));
 
 		const latestSubmissions = Array.from(
 			allSubmissions
@@ -297,10 +302,12 @@ export const useAnalyticsData = (
 				if (grade >= PASSING_GRADE) passingCount++;
 				totalCount++;
 
-				const bucket =
-					distributionData.find((d) => grade >= d.min && grade <= d.max) ||
-					distributionData[3];
-				bucket.count += 1;
+				distributionData[
+					bucketIndex(
+						grade,
+						distributionData.map((d) => d.min),
+					)
+				].count += 1;
 			}
 		});
 
@@ -318,6 +325,7 @@ export const useAnalyticsData = (
 			.map((student): StudentPerformanceDatum | null => {
 				const latestStudentSubs = (student.submissions || [])
 					.filter(hasEvaluationScore)
+					.filter(inPeriod)
 					.reduce((latestByAssignment, submission) => {
 						const key = submission.assignment?.id || submission.id;
 						const current = latestByAssignment.get(key);
@@ -401,6 +409,8 @@ export const useAnalyticsData = (
 			heatmapLabels: weeks,
 			distributionData: finalDistribution,
 			totalEvaluations: totalGrades,
+			activityData: activityAverages(recentAssignments),
+			criteriaData: criteriaAverages(criteriaDataRaw),
 			studentsData,
 			averageGrade:
 				studentsData.length > 0
@@ -427,6 +437,8 @@ export const useAnalyticsData = (
 		heatmapLabels: memoizedStats.heatmapLabels,
 		distributionData: memoizedStats.distributionData,
 		totalEvaluations: memoizedStats.totalEvaluations,
+		activityData: memoizedStats.activityData,
+		criteriaData: memoizedStats.criteriaData,
 		studentsData: memoizedStats.studentsData,
 		averageGrade: memoizedStats.averageGrade,
 		approvalRate: memoizedStats.approvalRate,
