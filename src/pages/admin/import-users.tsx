@@ -208,35 +208,35 @@ const ImportUsersPage = () => {
 			>
 					<div className="space-y-6">
 						<div className="grid gap-4 lg:grid-cols-3">
-							<Card className="border-slate-200 bg-slate-800 text-white">
+							<Card>
 								<div className="flex items-start justify-between gap-4">
 									<div>
-										<p className="text-xs font-semibold uppercase tracking-widest text-cyan-300">
+										<p className="text-xs font-semibold uppercase tracking-widest text-cyan-700">
 											Paso 1
 										</p>
-										<h2 className="mt-2 text-lg font-semibold">
+										<h2 className="mt-2 text-lg font-semibold text-gray-900">
 											{isPlatformAdmin
 												? "Descarga la plantilla global"
 												: "Descarga la plantilla oficial"}
 										</h2>
-										<p className="mt-2 text-sm text-slate-300">
+										<p className="mt-2 text-sm text-gray-600">
 											Incluye listas válidas, guía y formato institucional.
 										</p>
 									</div>
-									<FontAwesomeIcon icon={faFileExcel} className="text-3xl text-cyan-300" />
+									<FontAwesomeIcon icon={faFileExcel} className="text-3xl text-cyan-700" />
 								</div>
 								<a
 									href={templateUrl}
 									download
-									className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-white px-4 py-2.5 font-semibold text-slate-900 transition hover:bg-cyan-50"
+									className="btn-primary mt-5 w-full"
 								>
-									<FontAwesomeIcon icon={faDownload} className="mr-2" />
+									<FontAwesomeIcon icon={faDownload} />
 									Descargar Plantilla
 								</a>
 							</Card>
 
 							<Card>
-								<p className="text-xs font-semibold uppercase tracking-widest text-indigo-600">
+								<p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
 									Paso 2
 								</p>
 								<h2 className="mt-2 text-lg font-semibold text-gray-900">
